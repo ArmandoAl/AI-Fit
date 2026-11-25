@@ -40,6 +40,29 @@ python3 labs/tryon/inspect_glb.py labs/tryon/output/3d/synthetic_outfit.glb
 
 La prueba genera `.blend`, `.glb`, PNG y un reporte. El avatar y las prendas son mallas separadas, estáticas y sintéticas. La prueba no implementa rig, transferencia automática de ropa, escaneo ni predicción de ajuste. `--body-json` admite parámetros aproximados `height_m`, `shoulder_width_m`, `waist_width_m` y `hip_width_m`; las anchuras se definen para una altura de referencia de 1.70 m y toda la figura se escala después. Este maniquí sirve para probar el transporte de recursos, no para estimar medidas de una persona.
 
+### MacBook Air M4 con SSD externo
+
+En la Mac, entorno de modelos, pesos, cachés, código de terceros y salidas de modelos viven en el SSD (`/Volumes/AppleSSD/aifit-tryon`), no en el disco interno. `ssd_env.sh` redirige `UV_CACHE_DIR`, `HF_HOME`, `TORCH_HOME`, `TMPDIR` y define `$BLENDER` y `$MODELS_PY`; falla si el SSD no está montado. El swap de macOS no se puede redirigir: cargas de más de ~16 GiB lo hacen crecer en el disco interno temporalmente.
+
+```bash
+source labs/tryon/ssd_env.sh
+# Escena sintética con el Blender del SSD (GLB + USDZ)
+"$BLENDER" --background --factory-startup --threads 2 --python labs/tryon/blender_fixture.py -- --output labs/tryon/output/3d
+usdchecker --arkit labs/tryon/output/3d/synthetic_outfit.usdz
+# Entorno de modelos (Python 3.12) y código FASHN en la revisión registrada
+uv venv --python 3.12 "$AIFIT_LAB_ROOT/venv-models"
+git clone https://github.com/fashn-AI/fashn-vton-1.5.git "$AIFIT_LAB_ROOT/src/fashn"
+git -C "$AIFIT_LAB_ROOT/src/fashn" checkout 7c0f10af3f91ad4048fe9729c470a13ef905d25a
+uv pip install --python "$MODELS_PY" torch torchvision safetensors huggingface_hub 'numpy<2.4' opencv-python tqdm einops onnxruntime matplotlib fashn-human-parser coremltools
+uv pip install --python "$MODELS_PY" --no-deps -e "$AIFIT_LAB_ROOT/src/fashn"   # sin onnxruntime-gpu
+# Sondas e inferencia
+"$MODELS_PY" labs/tryon/mps_probe.py --patch-rope --cpu-reference
+"$MODELS_PY" labs/tryon/fashn_mps_run.py --dtype float16 --steps 30 --runs 2
+"$MODELS_PY" labs/tryon/coreml_export.py
+```
+
+Los pesos se descargan con `hf_hub_download` en las revisiones de `RESULTS.md` a `$AIFIT_LAB_ROOT/weights` (modelo y `dwpose/`); el parser queda en `$HF_HOME`.
+
 ## Fotos y recursos privados
 
 ```text

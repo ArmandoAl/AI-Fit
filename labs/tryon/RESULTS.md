@@ -34,3 +34,65 @@ El código consultado no contiene archivos Apple identificados por la auditoría
 ## Próximo experimento
 
 Seleccionar fotos y conocer la RAM de la Mac. Preparar un montaje real con dos prendas y un avatar estático ajustado mediante referencias. Después evaluar qué aporta un modelo preentrenado frente a esos recursos, y medir cualquier candidato móvil en el iPhone real. El servidor queda preparado para las tareas ligeras; entrenamiento y reconstrucciones CUDA intensivas no forman parte de esta primera prueba.
+
+## MacBook Air M4 (2026-11-24)
+
+Apple M4, **24 GiB** de RAM, macOS 27.2, 44 GiB libres en el disco interno al iniciar. Modelos, pesos, cachés y salidas en el SSD externo (`ssd_env.sh`). iPhone 17 no conectado: sin mediciones en dispositivo.
+
+### Reproducción
+
+| Prueba | Resultado |
+| --- | --- |
+| Tests del compositor | 7/7, Python 3.12, Pillow 12.0.0 |
+| Composición 768 × 1024, 3 capas, 20 repeticiones | mediana **24.19 ms**, máximo 25.57 ms, total 497 ms; caché válida 19.54 ms; pico 50 MiB |
+| Escena Blender 5.1.0 (SSD), CPU, 2 hilos | 15 mallas, 1,924 triángulos, GLB 70,860 B, **USDZ 51,437 B**; script 0.92 s, proceso 1.89 s, pico RSS 638 MiB |
+| USDZ | `usdchecker --arkit` correcto tras excluir mundo, luces y cámaras (Blender empaquetaba un `.hdr` no admitido) |
+
+Blender 4.5.9 dio la misma geometría (1,924 triángulos). El tamaño del GLB varía unos bytes entre ejecuciones.
+
+### Modelos: auditoría y licencias
+
+`model_audit.py` reprodujo las revisiones anteriores. Dependencias de FASHN descargadas en revisiones fijas: DWPose `548b5df25b84d9f4aac0611dfa1c2a7a12f15571` (Apache 2.0, 351 MB) y fashn-human-parser `1f80c34dbab321c5730dda5c3fea279fd3e97498` (256 MB). **El parser hereda la licencia NVIDIA de SegFormer, que limita el uso a fines no comerciales**: el pipeline completo de FASHN no es Apache 2.0 de extremo a extremo. Mobile-VTON es CC BY-NC-SA. Para un producto, ambos necesitan revisión legal o sustituir el parser. Mobile-VTON no se descargó.
+
+### FASHN VTON 1.5 en MPS
+
+Bloqueos concretos y soluciones locales:
+
+1. `onnxruntime-gpu` no existe para macOS → `onnxruntime` normal; DWPose usa `CPUExecutionProvider`.
+2. `rope()` usa `float64` en el dispositivo: `TypeError ... MPS framework doesn't support float64`. `mps_probe.rope_cpu64` calcula la tabla en CPU y la mueve a MPS.
+3. El pipeline sólo elige CUDA o CPU; con `device='mps'` funciona, pero parser y pose se quedan en CPU.
+
+Paso condicional + incondicional (CFG), 864 × 576, mismos pesos aleatorios con semilla: MPS fp32 15.4–16.4 s, fp16 12.2–12.8 s, bf16 13.2–13.9 s por paso; CPU fp32 33.3 s. Diferencia frente a CPU fp32: fp16 máx. 0.0053, bf16 máx. 0.036. Memoria MPS: 8.0 GiB fp32, 4.0 GiB fp16.
+
+Pipeline completo con pesos reales, fp16, 30 pasos, imágenes de ejemplo públicas del repositorio (no fotos personales):
+
+| Etapa | Frío | Caliente |
+| --- | --- | --- |
+| Carga de modelos | 11.6 s | — |
+| DWPose (persona + prenda) | 2.9 + 1.4 s | 0.3 + 0.3 s |
+| Parser (persona + prenda) | 3.0 + 1.6 s | 1.5 + 1.0 s |
+| Muestreo 30 pasos | 529.6 s | 429.1 s |
+| **Total** | **539.3 s** | **432.2 s** |
+
+Pico MPS 6.07 GiB; RSS del proceso 2.64 GiB. Inspección visual: la camiseta se transfiere con su logotipo y la persona se conserva. Es una sola pareja de ejemplo, no una evaluación de fidelidad sobre la usuaria.
+
+### Core ML (sólo el denoiser)
+
+`coreml_export.py` convierte **un paso condicional del MMDiT** a `mlprogram` fp16, entrada fija 864 × 576, iOS 18. Requirió:
+
+- `numpy<2.4`: coremltools 9.0 convierte arrays de longitud 1 con `int()`, operación que numpy 2.5 rechaza.
+- Parches limitados a la exportación y verificados contra el código original: ids sin `index_put`, RoPE sin `einsum` y con rango ≤ 5 (Core ML no admite rango 6).
+
+Resultados (pesos reales, entradas aleatorias fijas, referencia PyTorch CPU fp32 12.79 s, |salida| media 0.719):
+
+| Unidades | Latencia (1.ª, 2.ª) | Error máx. | Error medio |
+| --- | --- | --- | --- |
+| CPU_AND_GPU | 6.27 s, 4.51 s | 0.0061 | 0.00086 |
+| CPU_AND_NE | 24.3 s, 33.6 s | 0.0396 | 0.0042 |
+| ALL | 21.1 s, 43.9 s | 0.0396 | 0.0042 |
+
+Paquete de 1.95 GB. La conversión tardó 116 s, con un pico de memoria de 25.7 GB (provoca swap en la Mac de 24 GiB). En la Mac, la ruta GPU de Core ML es unas 2.5 veces más rápida por paso que PyTorch MPS. Aun así, 30 pasos con CFG suponen 60 evaluaciones: **unos 4.5 min en la Mac con Core ML, antes de contar pose y parser**.
+
+### Qué falta para hablar de iPhone
+
+No está convertido: DWPose (ONNX), el parser SegFormer, el bucle Euler/CFG, el preprocesamiento (máscaras, agnóstico, resize/pad) ni el postprocesamiento. Un modelo de 1.95 GB en fp16 más activaciones, con 60 evaluaciones por imagen, apunta a minutos por imagen y a riesgo de superar el límite de memoria de la app en iOS. Antes de medir en un iPhone 17 conviene considerar cuantización a 8/6 bits (comparando la salida contra fp16), menos pasos, resolución menor o una ruta de capas sin difusión para el uso diario. No se entrenó ni destiló nada.

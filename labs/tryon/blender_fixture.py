@@ -125,6 +125,9 @@ def build(output, body):
         obj.select_set(True)
     bpy.ops.export_scene.gltf(filepath=str(output / 'synthetic_outfit.glb'), export_format='GLB',
                               use_selection=True, export_cameras=False, export_lights=False)
+    bpy.ops.wm.usd_export(filepath=str(output / 'synthetic_outfit.usdz'), selected_objects_only=True,
+                          export_materials=True, export_lights=False, export_cameras=False,
+                          convert_world_material=False)
     bpy.ops.wm.save_as_mainfile(filepath=str(output / 'synthetic_outfit.blend'))
     scene.render.filepath = str(output / 'synthetic_outfit.png')
     bpy.ops.render.render(write_still=True)
@@ -132,6 +135,7 @@ def build(output, body):
               'blender': bpy.app.version_string, 'render_device': 'CPU', 'threads': 2,
               'mesh_count': len(meshes), 'triangles': sum(len(p.vertices) - 2 for o in meshes for p in o.data.polygons),
               'glb_bytes': (output / 'synthetic_outfit.glb').stat().st_size,
+              'usdz_bytes': (output / 'synthetic_outfit.usdz').stat().st_size,
               'elapsed_seconds': round(time.perf_counter() - started, 2), 'parameters': body}
     (output / 'report.json').write_text(json.dumps(report, indent=2) + '\n')
     print(json.dumps(report, indent=2))
