@@ -96,3 +96,16 @@ Paquete de 1.95 GB. La conversión tardó 116 s, con un pico de memoria de 25.7 
 ### Qué falta para hablar de iPhone
 
 No está convertido: DWPose (ONNX), el parser SegFormer, el bucle Euler/CFG, el preprocesamiento (máscaras, agnóstico, resize/pad) ni el postprocesamiento. Un modelo de 1.95 GB en fp16 más activaciones, con 60 evaluaciones por imagen, apunta a minutos por imagen y a riesgo de superar el límite de memoria de la app en iOS. Antes de medir en un iPhone 17 conviene considerar cuantización a 8/6 bits (comparando la salida contra fp16), menos pasos, resolución menor o una ruta de capas sin difusión para el uso diario. No se entrenó ni destiló nada.
+
+### Fotos reales de la usuaria (2026-11-25, sin publicar imágenes)
+
+26 fotos casuales recibidas, copiadas sin modificar al SSD (`private/subject/references`, con su lista SHA-256). `pose_report.py` (DWPose local) y revisión manual:
+
+- 26/26 son frontales o selfies. **0 de espalda real y 0 de perfil de pie**; una sentada de espalda parcial.
+- Cuerpo entero de pie: ninguno utilizable (uno nocturno con otra persona y una captura de pantalla).
+- 8 fotos incluyen a otras personas y no se usan para modelar.
+- Poses, cámaras y luces distintas: **no sirven para composición por capas alineada ni para ajustar un avatar 3D**. No se generó un avatar personalizado, para no inventar proporciones.
+
+Prueba de FASHN con su foto frontal más completa como persona y dos prendas suyas tomadas de otras fotos (tops, fp16, 30 pasos): **463.5 s** y **631.1 s** por imagen. Las prendas se transfieren de forma reconocible. Con el modo sin segmentación queda un resto de la prenda original en la cintura, y la chaqueta toma una forma distinta de la real porque la foto de origen sólo la mostraba en parte. Son imágenes generadas, no capturas.
+
+`capture_guide.html` genera la guía de sesión fotográfica (`output/guia_fotos_avatar.pdf`) con siluetas propias, sin fotos personales.

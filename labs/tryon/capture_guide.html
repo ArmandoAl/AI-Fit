@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Guía de fotos para el avatar y las prendas</title>
+<style>
+  @page { size: A4; margin: 14mm; }
+  * { box-sizing: border-box; }
+  body { font: 10.5pt/1.45 -apple-system, "Helvetica Neue", Arial, sans-serif; color: #1d1d1f; margin: 0; }
+  h1 { font-size: 20pt; margin: 0 0 2mm; }
+  h2 { font-size: 13pt; margin: 6mm 0 2mm; border-bottom: 1.5px solid #c2185b; padding-bottom: 1mm; }
+  p, li { margin: 0 0 1.5mm; }
+  .lead { color: #555; margin-bottom: 4mm; }
+  .page { page-break-after: always; }
+  .page:last-child { page-break-after: auto; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; }
+  .grid.four { grid-template-columns: repeat(4, 1fr); }
+  .card { border: 1px solid #d8d8dc; border-radius: 3mm; padding: 3mm; text-align: center; break-inside: avoid; }
+  .card svg { width: 100%; height: 62mm; }
+  .card.small svg { height: 40mm; }
+  .card b { display: block; font-size: 10.5pt; margin-top: 1mm; }
+  .card span { display: block; font-size: 8.5pt; color: #555; }
+  .card .n { display: inline-block; color: #fff; font-size: 8.5pt; }
+  .n { display: inline-block; background: #c2185b; color: #fff; border-radius: 50%; width: 5.5mm; height: 5.5mm;
+       line-height: 5.5mm; font-size: 8.5pt; margin-right: 1mm; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
+  .box { background: #f6f6f8; border-radius: 3mm; padding: 3mm 4mm; }
+  .no { color: #b00020; }
+  table { width: 100%; border-collapse: collapse; font-size: 10pt; }
+  td { border-bottom: 1px solid #ddd; padding: 2.2mm 1mm; }
+  td.blank { width: 40%; border-bottom: 1px solid #888; }
+  svg .fig { fill: #c9c9d1; stroke: #6b6b76; stroke-width: 1.2; }
+  svg .face { fill: none; stroke: #6b6b76; stroke-width: 1.2; }
+  svg .arrow { stroke: #c2185b; stroke-width: 1.6; fill: none; marker-end: url(#tip); }
+  svg .lbl { font-size: 9px; fill: #c2185b; font-family: inherit; }
+  svg .floor { stroke: #999; stroke-dasharray: 3 2; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <marker id="tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#c2185b"/></marker>
+    <!-- Front/back silhouette, arms ~20° away from the body (A-pose), feet hip-width apart -->
+    <symbol id="front" viewBox="0 0 100 220">
+      <ellipse fill="#c9c9d1" stroke="#6b6b76" stroke-width="1.2" cx="50" cy="20" rx="11" ry="14"/>
+      <path fill="#c9c9d1" stroke="#6b6b76" stroke-width="1.2" d="M45 33 h10 v6 c10 1 17 3 20 8 l14 52 c1 4 -4 6 -6 3 l-14 -44 l-1 30 c2 6 4 14 4 22
+        l-5 75 c0 5 -8 5 -8 0 l-3 -72 h-2 l-3 72 c0 5 -8 5 -8 0 l-5 -75 c0 -8 2 -16 4 -22 l-1 -30 l-14 44
+        c-2 3 -7 1 -6 -3 l14 -52 c3 -5 10 -7 20 -8 z"/>
+    </symbol>
+    <!-- Side silhouette facing right, arm hanging slightly forward -->
+    <symbol id="side" viewBox="0 0 100 220">
+      <ellipse fill="#c9c9d1" stroke="#6b6b76" stroke-width="1.2" cx="52" cy="20" rx="10" ry="14"/>
+      <path fill="#c9c9d1" stroke="#6b6b76" stroke-width="1.2" d="M47 33 h9 v6 c6 2 10 6 10 14 c0 10 -3 18 -4 26 c3 6 5 14 4 22 l-3 75 c0 5 -8 5 -8 0
+        l-2 -72 l-2 72 c0 5 -8 5 -8 0 l-1 -75 c-2 -10 -4 -20 -3 -34 c1 -16 3 -24 9 -28 z"/>
+      <path fill="#c9c9d1" stroke="#6b6b76" stroke-width="1.2" d="M50 44 c4 0 6 3 6 6 l6 44 c1 4 -5 5 -6 1 l-8 -44 c-1 -4 0 -7 2 -7 z"/>
+      <path fill="none" stroke="#6b6b76" stroke-width="1.5" d="M61 18 l3 4 l-3 2"/>
+    </symbol>
+    <!-- Three-quarter silhouette -->
+    <symbol id="three" viewBox="0 0 100 220">
+      <ellipse fill="#c9c9d1" stroke="#6b6b76" stroke-width="1.2" cx="51" cy="20" rx="10.5" ry="14"/>
+      <path fill="#c9c9d1" stroke="#6b6b76" stroke-width="1.2" d="M46 33 h10 v6 c8 1 13 4 15 9 l10 50 c1 4 -4 6 -6 3 l-10 -43 l-1 30 c2 6 4 14 4 22
+        l-5 75 c0 5 -8 5 -8 0 l-3 -72 h-1 l-3 72 c0 5 -8 5 -8 0 l-4 -75 c0 -8 2 -16 4 -22 l-2 -30 l-9 43
+        c-2 3 -7 1 -6 -3 l10 -50 c3 -5 8 -8 17 -9 z"/>
+      <path fill="none" stroke="#6b6b76" stroke-width="1.5" d="M58 18 l2 4 l-2 2"/>
+    </symbol>
+    <symbol id="head" viewBox="0 0 100 100">
+      <ellipse fill="#c9c9d1" stroke="#6b6b76" stroke-width="1.2" cx="50" cy="45" rx="24" ry="31"/>
+      <path fill="#c9c9d1" stroke="#6b6b76" stroke-width="1.2" d="M38 72 h24 v12 c14 2 26 6 30 16 h-84 c4 -10 16 -14 30 -16 z"/>
+    </symbol>
+    <symbol id="headside" viewBox="0 0 100 100">
+      <ellipse fill="#c9c9d1" stroke="#6b6b76" stroke-width="1.2" cx="48" cy="45" rx="22" ry="31"/>
+      <path fill="none" stroke="#6b6b76" stroke-width="1.5" d="M69 40 l6 8 l-6 3"/>
+      <path fill="#c9c9d1" stroke="#6b6b76" stroke-width="1.2" d="M38 72 h20 v12 c12 2 20 6 24 16 h-62 c2 -10 8 -14 18 -16 z"/>
+    </symbol>
+    <symbol id="tee" viewBox="0 0 100 100">
+      <path fill="#c9c9d1" stroke="#6b6b76" stroke-width="1.2" d="M35 12 c5 6 25 6 30 0 l22 10 l-8 20 l-10 -4 v52 h-38 v-52 l-10 4 l-8 -20 z"/>
+    </symbol>
+    <symbol id="pants" viewBox="0 0 100 100">
+      <path fill="#c9c9d1" stroke="#6b6b76" stroke-width="1.2" d="M30 8 h40 l6 84 h-17 l-9 -58 l-9 58 h-17 z"/>
+    </symbol>
+  </defs>
+</svg>
+
+<section class="page">
+  <h1>Guía de fotos para el avatar y las prendas</h1>
+  <p class="lead">Con estas fotos se ajustan las proporciones del cuerpo y las texturas del avatar 3D, y se preparan prendas que se puedan intercambiar. Todo se procesa en local y nada se sube a internet. Calcula unos 20–30 minutos para toda la sesión.</p>
+
+  <div class="two">
+    <div class="box">
+      <b>Preparación</b>
+      <ul>
+        <li>Mismo día, misma luz y mismo lugar para todas las fotos.</li>
+        <li>Luz de día suave, de frente o de lado; <span class="no">nunca a contraluz</span>.</li>
+        <li>Pared lisa de un solo color, sin muebles alrededor.</li>
+        <li>Ropa ajustada y lisa (leggings y top deportivo) para el cuerpo; descalza o con calzado plano.</li>
+        <li>Cabello recogido, detrás de los hombros. Sin lentes de sol ni bolsas.</li>
+        <li>Marca con cinta en el piso dónde van los pies y dónde va el teléfono.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <b>Cámara (la persona que toma las fotos)</b>
+      <ul>
+        <li>Teléfono en <b>vertical</b>, lente normal <b>1x</b> (no gran angular 0.5x).</li>
+        <li>Altura del teléfono: a la <b>cintura</b> de ella (~1 m), recto, sin inclinarlo.</li>
+        <li>Distancia: <b>2.5–3 m</b>. Que se vea de la cabeza a los pies con un margen arriba y abajo.</li>
+        <li>Ideal: tripié o apoyado; si no, siempre desde el mismo punto marcado.</li>
+        <li>Sin zoom, filtros, modo retrato ni selfies.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>Posición de la cámara</h2>
+  <svg viewBox="0 0 520 150" style="width:100%;height:46mm">
+    <line class="floor" x1="20" y1="132" x2="500" y2="132"/>
+    <use href="#side" x="60" y="2" width="70" height="130"/>
+    <rect x="400" y="64" width="9" height="16" rx="2" fill="#1d1d1f"/>
+    <line x1="404" y1="80" x2="404" y2="132" stroke="#1d1d1f" stroke-width="2"/>
+    <path class="arrow" d="M400 72 L135 72"/>
+    <text class="lbl" x="200" y="66">teléfono recto, a la altura de la cintura (~1 m)</text>
+    <path class="arrow" d="M100 142 L400 142"/><path class="arrow" d="M400 142 L100 142"/>
+    <text class="lbl" x="215" y="138">2.5 – 3 m</text>
+    <text class="lbl" x="390" y="56">📱 1x, vertical</text>
+  </svg>
+</section>
+
+<section class="page">
+  <h2>A. Cuerpo completo (ropa ajustada)</h2>
+  <p>Postura relajada, de pie y erguida. <b>Brazos separados unos 20° del cuerpo</b>, palmas hacia los muslos y pies separados al ancho de la cadera. La misma postura en todas; solo gira ella, el teléfono no se mueve.</p>
+  <div class="grid">
+    <div class="card"><svg><use href="#front"/></svg><b><span class="n">1</span>Frente</b><span>Mirada a la cámara, cara neutra</span></div>
+    <div class="card"><svg><use href="#front"/></svg><b><span class="n">2</span>Espalda</b><span>De espaldas a la cámara (gira 180°), cabello recogido</span></div>
+    <div class="card"><svg><use href="#side" transform="translate(0) scale(1)"/></svg><b><span class="n">3</span>Perfil derecho</b><span>Gira 90°; brazos relajados, sin taparse el torso</span></div>
+    <div class="card"><svg style="transform:scaleX(-1)"><use href="#side"/></svg><b><span class="n">4</span>Perfil izquierdo</b><span>Gira 90° al otro lado</span></div>
+    <div class="card"><svg><use href="#three"/></svg><b><span class="n">5</span>Tres cuartos derecha</b><span>Gira 45°</span></div>
+    <div class="card"><svg style="transform:scaleX(-1)"><use href="#three"/></svg><b><span class="n">6</span>Tres cuartos izquierda</b><span>Gira 45° al otro lado</span></div>
+  </div>
+</section>
+
+<section class="page">
+  <h2>B. Rostro (para la textura de la cara)</h2>
+  <p>Teléfono a la altura de los ojos, a ~60 cm, luz de frente suave. Cara neutra y boca cerrada. Sin maquillaje fuerte, si es posible.</p>
+  <div class="grid">
+    <div class="card small"><svg><use href="#head"/></svg><b><span class="n">7</span>Rostro de frente</b></div>
+    <div class="card small"><svg><use href="#headside"/></svg><b><span class="n">8</span>Perfil derecho</b></div>
+    <div class="card small"><svg style="transform:scaleX(-1)"><use href="#headside"/></svg><b><span class="n">9</span>Perfil izquierdo</b></div>
+  </div>
+
+  <h2>C. Prendas (una superior y una inferior para empezar)</h2>
+  <p><b>Sola:</b> extendida sobre el piso o una cama de color liso, sin arrugas, con el teléfono justo encima, paralelo a la prenda y con buena luz. <b>Puesta:</b> exactamente en la marca de los pies, en la postura de la foto 1, con la cámara en el mismo punto. Así las prendas se pueden combinar por capas.</p>
+  <div class="grid four">
+    <div class="card small"><svg><use href="#tee"/></svg><b><span class="n">10</span>Superior sola: frente</b></div>
+    <div class="card small"><svg><use href="#tee"/></svg><b><span class="n">11</span>Superior sola: espalda</b></div>
+    <div class="card small"><svg><use href="#pants"/></svg><b><span class="n">12</span>Inferior sola: frente</b></div>
+    <div class="card small"><svg><use href="#pants"/></svg><b><span class="n">13</span>Inferior sola: espalda</b></div>
+  </div>
+  <div class="grid" style="margin-top:4mm">
+    <div class="card small"><svg><use href="#front"/></svg><b><span class="n">14</span>Puestas: frente</b><span>Misma postura y lugar que la foto 1</span></div>
+    <div class="card small"><svg><use href="#front"/></svg><b><span class="n">15</span>Puestas: espalda</b><span>Misma postura que la foto 2</span></div>
+    <div class="card small"><svg><use href="#side"/></svg><b><span class="n">16</span>Puestas: perfil</b><span>Opcional, ayuda en el 3D</span></div>
+  </div>
+  <p style="margin-top:3mm">Para cada prenda extra que se quiera añadir, repetir las fotos 10–15 sin mover la cámara ni la marca del piso.</p>
+</section>
+
+<section class="page">
+  <h2>D. Medidas</h2>
+  <p>La altura es necesaria para dar escala real al avatar. El resto es opcional; con una cinta métrica, sobre ropa ajustada.</p>
+  <table>
+    <tr><td><b>Altura</b> (sin zapatos) — obligatoria</td><td class="blank"></td></tr>
+    <tr><td>Contorno de pecho/busto (parte más amplia)</td><td class="blank"></td></tr>
+    <tr><td>Contorno de cintura (parte más estrecha)</td><td class="blank"></td></tr>
+    <tr><td>Contorno de cadera (parte más amplia)</td><td class="blank"></td></tr>
+    <tr><td>Ancho de hombros (de hombro a hombro, por la espalda)</td><td class="blank"></td></tr>
+    <tr><td>Largo de pierna interior (entrepierna al piso)</td><td class="blank"></td></tr>
+    <tr><td>Talla habitual superior / inferior / calzado</td><td class="blank"></td></tr>
+  </table>
+
+  <h2>Lista final</h2>
+  <ul>
+    <li>☐ Fotos 1–6 (cuerpo), mismo lugar y luz, cabeza a pies visible.</li>
+    <li>☐ Fotos 7–9 (rostro).</li>
+    <li>☐ Fotos 10–15 por cada prenda, cámara sin mover.</li>
+    <li>☐ Altura anotada.</li>
+    <li>☐ Fotos copiadas a <b>/Users/armandoalvarado/Downloads/fotos</b> con su nombre original (no capturas de pantalla ni fotos reenviadas por chat, que pierden calidad).</li>
+  </ul>
+  <p class="lead" style="margin-top:4mm">Por qué importa: el avatar se ajusta con vistas desde varios ángulos. Lo que no sale en ninguna foto no se puede reconstruir con exactitud. Con la cámara fija, las prendas puestas quedan alineadas y se pueden combinar sin inventar partes del cuerpo.</p>
+</section>
+</body>
+</html>
