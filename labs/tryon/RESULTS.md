@@ -109,3 +109,32 @@ No está convertido: DWPose (ONNX), el parser SegFormer, el bucle Euler/CFG, el 
 Prueba de FASHN con su foto frontal más completa como persona y dos prendas suyas tomadas de otras fotos (tops, fp16, 30 pasos): **463.5 s** y **631.1 s** por imagen. Las prendas se transfieren de forma reconocible. Con el modo sin segmentación queda un resto de la prenda original en la cintura, y la chaqueta toma una forma distinta de la real porque la foto de origen sólo la mostraba en parte. Son imágenes generadas, no capturas.
 
 `capture_guide.html` genera la guía de sesión fotográfica (`output/guia_fotos_avatar.pdf`) con siluetas propias, sin fotos personales.
+
+## Avatar con esqueleto y prendas separadas (base genérica, 2026-11-25)
+
+`rig_avatar.py` (Blender 5.1, CPU) genera:
+- Un cuerpo base con proporciones parametrizables (`--body-json`).
+- Un esqueleto de 19 huesos con pesos automáticos.
+- Prendas de plantilla (superior e inferior) recortadas de la superficie del cuerpo. Comparten sus pesos, así que siguen cualquier pose.
+- Cuatro poses (A, mano en la cadera, caminar, saludar) de 1 s cada una en la animación.
+
+La prenda superior recibe un atlas de textura: mitad izquierda para el frente, mitad derecha para la espalda. Ahí entrarán las fotos reales de cada prenda extendida.
+
+| Métrica | Valor |
+| --- | --- |
+| Triángulos (cuerpo + 2 prendas) | 9,348 (presupuesto exploratorio 30,000) |
+| GLB con animación | ~0.38 MB |
+| USDZ con esqueleto y animación | 430,145 B, `usdchecker --arkit` correcto |
+| Tiempo total (4 renders incluidos) | 6.2 s; RSS ~0.9 GiB |
+
+No es la usuaria: es la base sobre la que se ajustarán proporciones y texturas con las fotos de la guía y su altura. No hay simulación de tela. La forma de cada prenda la da la plantilla; prendas con mucho volumen necesitarán plantillas propias. Pendiente: probar el USDZ en el iPhone (Quick Look/RealityKit) y medir memoria y fps.
+
+## Servicio en la nube (preparado, sin desplegar)
+
+`cloud/modal_fashn.py` sirve FASHN en una GPU L4 de Modal:
+- Con los pesos en las revisiones fijadas.
+- Con 1 contenedor como máximo, que se apaga tras 2 min sin uso.
+- DWPose en CPU.
+- Endpoint con autenticación de proxy de Modal.
+
+Precio de lista consultado: L4 ~US$0.80/h facturada por segundo. Estimación sin medir: US$0.01–0.03 por imagen. `modal run` mide arranque en frío y en caliente con las imágenes de ejemplo públicas.
