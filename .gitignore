@@ -69,3 +69,6 @@ node_modules/
 /labs/tryon/.cache/
 /labs/tryon/.venv/
 __pycache__/
+
+# Rebuilt synthetic native try-on resources (scripts/prepare_tryon_assets.sh)
+/apps/mobile/assets/tryon/*.usdz

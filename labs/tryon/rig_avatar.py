@@ -182,9 +182,9 @@ def keyframe_poses(rig):
     for i, pose in enumerate(POSES):
         set_pose(rig, pose)
         for pb in rig.pose.bones:
-            for frame in (1 + i * HOLD, (i + 1) * HOLD):
+            for frame in (i * HOLD, (i + 1) * HOLD - 1):
                 pb.keyframe_insert('rotation_quaternion', frame=frame)
-    scene.frame_start, scene.frame_end, scene.render.fps = 1, len(POSES) * HOLD, 24
+    scene.frame_start, scene.frame_end, scene.render.fps = 0, len(POSES) * HOLD - 1, 24
 
 
 def setup_render(scene, height):
@@ -205,12 +205,44 @@ def setup_render(scene, height):
     bpy.context.object.data.energy, bpy.context.object.data.size = 150, 3
 
 
+def synthetic_atlas(path):
+    """Neutral F/B markers keep orientation visible when the viewer tints a garment."""
+    size = 128
+    img = bpy.data.images.new('synthetic_front_back', width=size, height=size)
+    pixels = []
+    for y in range(size):
+        for x in range(size):
+            u = x % (size // 2)
+            front = x < size // 2
+            ink = (12 <= u < 17 and 30 <= y < 98) or (12 <= u < 46 and 92 <= y < 98)
+            ink = ink or (12 <= u < 40 and 63 <= y < 69)
+            if not front:
+                ink = ink or (40 <= u < 46 and 30 <= y < 98) or (12 <= u < 46 and 30 <= y < 36)
+            shade = 0.15 if ink else (0.9 if ((x // 8 + y // 8) % 2) else 1.0)
+            pixels.extend((shade, shade, shade, 1))
+    img.pixels = pixels
+    img.filepath_raw, img.file_format = str(path), 'PNG'
+    img.save()
+    return path
+
+
+def validate_body(body_params):
+    if not isinstance(body_params, dict) or body_params.keys() - DEFAULT_BODY.keys():
+        raise ValueError('body parameters must be an object with known measurement keys')
+    b = {**DEFAULT_BODY, **body_params}
+    for name, value in b.items():
+        limits = (1.3, 2.1) if name == 'height_m' else (0.03, 0.35)
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or not limits[0] <= value <= limits[1]:
+            raise ValueError(f'{name} must be finite and within {limits[0]}-{limits[1]} m')
+    return b
+
+
 def build(output, body_params, top_texture, bottom_texture):
     started = time.perf_counter()
+    b = validate_body(body_params)
     output.mkdir(parents=True, exist_ok=True)
-    b = {**DEFAULT_BODY, **body_params}
-    if not 1.3 <= b['height_m'] <= 2.1:
-        raise ValueError('height_m outside 1.3-2.1 m')
+    top_texture = top_texture or synthetic_atlas(output / 'synthetic_atlas.png')
+    bottom_texture = bottom_texture or top_texture
     bpy.ops.object.select_all(action='SELECT')
     bpy.ops.object.delete()
     joints = skeleton(b)
@@ -252,10 +284,10 @@ def build(output, body_params, top_texture, bottom_texture):
     setup_render(scene, b['height_m'])
     meshes = [body, top, bottom]
     for i, pose in enumerate(POSES):
-        scene.frame_set(1 + i * HOLD)
+        scene.frame_set(i * HOLD)
         scene.render.filepath = str(output / f'pose_{pose}.png')
         bpy.ops.render.render(write_still=True)
-    scene.frame_set(1)
+    scene.frame_set(0)
 
     # Scale the reference figure to the requested height at export time only.
     rig.scale = (b['height_m'] / 1.68,) * 3
@@ -275,7 +307,11 @@ def build(output, body_params, top_texture, bottom_texture):
               'glb_bytes': (output / 'avatar_rigged.glb').stat().st_size,
               'usdz_bytes': (output / 'avatar_rigged.usdz').stat().st_size,
               'top_texture': Path(top_texture).name if top_texture else None,
-              'elapsed_seconds': round(time.perf_counter() - started, 2), 'body': b}
+              'elapsed_seconds': round(time.perf_counter() - started, 2), 'body': b,
+              'pose_seconds': dict(zip(POSES, range(len(POSES)))),
+              'garment_variants': {'garment_top': ['wine', 'blue'],
+                                   'garment_bottom': ['blue', 'gray']},
+              'variants_note': 'Independent material tints on the same two meshes, no cloth simulation'}
     (output / 'report.json').write_text(json.dumps(report, indent=2) + '\n')
     print(json.dumps(report, indent=2))
 
