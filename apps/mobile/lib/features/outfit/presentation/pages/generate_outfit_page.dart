@@ -13,11 +13,13 @@ import '../../../../core/widgets/app_page_app_bar.dart';
 import '../../../../core/widgets/atelier_section_header.dart';
 import '../../../../core/widgets/cold_start_loader.dart';
 import '../bloc/outfit_generation_bloc.dart';
+import 'hybrid_tryon_page.dart';
 import 'package:aifit_core/features/outfit/presentation/bloc/outfit_generation_event.dart';
 import 'package:aifit_core/features/outfit/presentation/bloc/outfit_generation_state.dart';
 import 'package:aifit_core/features/outfit/domain/outfit_models.dart';
 import 'package:aifit_core/features/outfit/domain/try_on_status.dart';
-import 'package:aifit_core/features/stylist/domain/chat_models.dart' as chat_models;
+import 'package:aifit_core/features/stylist/domain/chat_models.dart'
+    as chat_models;
 
 /// Página para generar outfits usando IA
 class GenerateOutfitPage extends StatefulWidget {
@@ -279,11 +281,7 @@ class _GenerateOutfitPageState extends State<GenerateOutfitPage> {
                         ),
                       ),
                       Text(
-                        switch (tryOnProviderForPosition(index - 1)) {
-                          'seedream' => 'Seedream 5.0',
-                          'kling' => 'Kling O3',
-                          _ => 'Gemini 3.1',
-                        },
+                        'Local o nube',
                         style: const TextStyle(
                           fontSize: 11,
                           color: AppColors.primary,
@@ -462,15 +460,13 @@ class _GenerateOutfitPageState extends State<GenerateOutfitPage> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: ElevatedButton.icon(
-                    onPressed: _canRequestTryOn(status)
-                        ? () {
-                            context.read<OutfitGenerationBloc>().add(
-                              GenerateTryOnImageRequested(outfitId: outfit.id),
-                            );
-                          }
-                        : null,
-                    icon: Icon(_tryOnButtonIcon(status)),
-                    label: Text(_tryOnButtonLabel(status)),
+                    onPressed: () => HybridTryOnPage.open(
+                      context,
+                      outfitId: outfit.id,
+                      itemIds: outfit.itemIds,
+                    ),
+                    icon: const Icon(Icons.accessibility_new),
+                    label: const Text('Probar'),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.secondary,
                       foregroundColor: Colors.white,
@@ -483,30 +479,6 @@ class _GenerateOutfitPageState extends State<GenerateOutfitPage> {
         ),
       ),
     );
-  }
-
-  bool _canRequestTryOn(TryOnStatus status) {
-    return status == TryOnStatus.readyForTryOn ||
-        status == TryOnStatus.failed ||
-        status == TryOnStatus.none;
-  }
-
-  IconData _tryOnButtonIcon(TryOnStatus status) {
-    return switch (status) {
-      TryOnStatus.generating => Icons.hourglass_top,
-      TryOnStatus.ready => Icons.check_circle_outline,
-      _ => Icons.image,
-    };
-  }
-
-  String _tryOnButtonLabel(TryOnStatus status) {
-    return switch (status) {
-      TryOnStatus.generating => 'Generando…',
-      TryOnStatus.ready => 'Vista lista',
-      TryOnStatus.readyForTryOn => 'Try-on',
-      TryOnStatus.failed => 'Reintentar',
-      TryOnStatus.none => 'Try-on',
-    };
   }
 
   Widget _buildTryOnSection({

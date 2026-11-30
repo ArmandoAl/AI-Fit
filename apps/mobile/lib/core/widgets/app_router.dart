@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'package:aifit/features/outfit/presentation/pages/hybrid_tryon_page.dart';
+import 'package:aifit_core/features/wardrobe/presentation/bloc/wardrobe_bloc.dart';
 import 'package:aifit/features/auth/presentation/pages/login_page.dart';
 import 'package:aifit/features/auth/presentation/pages/welcome_page.dart';
 import 'package:aifit/features/auth/presentation/pages/photo_setup_page.dart';
@@ -18,8 +20,10 @@ import '../../core/services/onboarding_gate_service.dart';
 import '../../features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:aifit_core/features/auth/presentation/bloc/auth_state.dart';
 import '../../features/auth/presentation/pages/splash_page.dart';
-import 'package:aifit_core/features/stylist/domain/chat_models.dart' as chat_models;
-import 'package:aifit_core/features/outfit/domain/outfit_models.dart' as outfit_models;
+import 'package:aifit_core/features/stylist/domain/chat_models.dart'
+    as chat_models;
+import 'package:aifit_core/features/outfit/domain/outfit_models.dart'
+    as outfit_models;
 
 // Definimos una clave global para el navegador
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
@@ -81,10 +85,11 @@ GoRouter createRouter(BuildContext context) {
           return OnboardingGateService.initialRouteFor(userId);
         }
 
-        final blocked = await OnboardingGateService.redirectIfOnboardingComplete(
-          userId,
-          currentLocation,
-        );
+        final blocked =
+            await OnboardingGateService.redirectIfOnboardingComplete(
+              userId,
+              currentLocation,
+            );
         if (blocked != null) return blocked;
       }
 
@@ -92,10 +97,7 @@ GoRouter createRouter(BuildContext context) {
     },
     routes: [
       // Splash Screen
-      GoRoute(
-        path: '/splash',
-        builder: (context, state) => const SplashPage(),
-      ),
+      GoRoute(path: '/splash', builder: (context, state) => const SplashPage()),
 
       // Login Page
       GoRoute(path: '/login', builder: (context, state) => const LoginPage()),
@@ -161,6 +163,23 @@ GoRouter createRouter(BuildContext context) {
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => const GenerateOutfitPage(),
       ),
+      GoRoute(
+        path: '/hybrid-tryon',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) {
+          final args = state.extra is HybridTryOnArguments
+              ? state.extra as HybridTryOnArguments
+              : null;
+          final items = context.read<WardrobeBloc>().state.allItems;
+          return HybridTryOnPage(
+            outfitId: args?.outfitId,
+            garments: items
+                .where((item) => args?.itemIds.contains(item.id) ?? false)
+                .toList(),
+            draft: args?.draft,
+          );
+        },
+      ),
       // Ruta para Smart Wardrobe de Cher (Clueless x Monster High)
       GoRoute(
         path: '/smart-wardrobe',
@@ -182,7 +201,8 @@ GoRouter createRouter(BuildContext context) {
           if (extra is chat_models.GeneratedOutfit) {
             return OutfitResultPage(outfit: extra);
           } else if (extra is outfit_models.GeneratedOutfit) {
-            final imageUrl = extra.metadata?['tryOnImageUrl']?.toString() ??
+            final imageUrl =
+                extra.metadata?['tryOnImageUrl']?.toString() ??
                 extra.metadata?['imageUrl']?.toString() ??
                 '';
             return OutfitResultPage(
@@ -198,7 +218,9 @@ GoRouter createRouter(BuildContext context) {
               outfit: chat_models.GeneratedOutfit.fromJson(extra),
             );
           }
-          throw ArgumentError('Formato de outfit no soportado en /outfit-result: $extra');
+          throw ArgumentError(
+            'Formato de outfit no soportado en /outfit-result: $extra',
+          );
         },
       ),
     ],

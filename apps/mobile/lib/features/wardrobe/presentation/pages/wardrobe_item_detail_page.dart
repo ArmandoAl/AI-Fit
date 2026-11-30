@@ -136,7 +136,7 @@ class _WardrobeItemDetailPageState extends State<WardrobeItemDetailPage> {
 
       final result = await _outfitService.generateCompleteOutfit(
         userPrompt: prompt,
-        generateImage: true,
+        generateImage: false,
       );
 
       if (result.outfits.isEmpty) {

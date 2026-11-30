@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../pages/hybrid_tryon_page.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:aifit_core/core/l10n/app_strings_es.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -135,6 +136,15 @@ class OutfitDetailSheet {
                     ),
                   ),
                 const SizedBox(height: 18),
+                FilledButton.icon(
+                  onPressed: () => HybridTryOnPage.open(
+                    context,
+                    outfitId: current.id,
+                    itemIds: current.outfit.itemIds,
+                  ),
+                  icon: const Icon(Icons.accessibility_new),
+                  label: const Text('Abrir probador'),
+                ),
                 _WornItems(itemIds: current.outfit.itemIds),
                 if (current.outfit.displayExplanation.isNotEmpty) ...[
                   const SizedBox(height: 12),

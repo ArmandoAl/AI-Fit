@@ -14,6 +14,9 @@ import UIKit
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "RigViewFactory") {
+      registrar.register(RigViewFactory(registrar: registrar), withId: "aifit/rig")
+    }
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "BackgroundRemovalChannel") {
       backgroundRemovalChannel.register(with: registrar)
     }

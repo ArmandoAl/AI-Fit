@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../outfit/presentation/pages/hybrid_tryon_page.dart';
 import '../../../../core/widgets/app_network_image.dart';
 import 'package:go_router/go_router.dart';
 import 'package:aifit_core/core/l10n/app_strings_es.dart';
@@ -38,7 +39,10 @@ class OutfitResultPage extends StatelessWidget {
         centerTitle: true,
         actions: [
           IconButton(
-            icon: const Icon(Icons.ios_share_outlined, color: AppColors.onSurface),
+            icon: const Icon(
+              Icons.ios_share_outlined,
+              color: AppColors.onSurface,
+            ),
             onPressed: () {},
             style: IconButton.styleFrom(
               backgroundColor: AppColors.surface.withValues(alpha: 0.92),
@@ -98,7 +102,9 @@ class OutfitResultPage extends StatelessWidget {
                       bottom: 24,
                       right: 24,
                       child: CircleAvatar(
-                        backgroundColor: AppColors.surface.withValues(alpha: 0.94),
+                        backgroundColor: AppColors.surface.withValues(
+                          alpha: 0.94,
+                        ),
                         child: IconButton(
                           icon: const Icon(
                             Icons.favorite_border,
@@ -141,15 +147,13 @@ class OutfitResultPage extends StatelessWidget {
               child: SizedBox(
                 width: double.infinity,
                 child: ElevatedButton.icon(
-                  onPressed: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Regenerando look...'),
-                      ),
-                    );
-                  },
-                  icon: const Icon(Icons.refresh),
-                  label: const Text('REGENERAR LOOK'),
+                  onPressed: () => HybridTryOnPage.open(
+                    context,
+                    outfitId: outfit.id,
+                    itemIds: outfit.itemIds,
+                  ),
+                  icon: const Icon(Icons.accessibility_new),
+                  label: const Text('ABRIR PROBADOR'),
                 ),
               ),
             ),

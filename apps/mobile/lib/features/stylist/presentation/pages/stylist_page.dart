@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../outfit/presentation/pages/hybrid_tryon_page.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:aifit_core/core/l10n/app_strings_es.dart';
@@ -270,8 +271,10 @@ class _StylistPageState extends State<StylistPage> {
   }
 
   void _requestTryOn(BuildContext context, ChatOutfitPreview preview) {
-    context.read<ChatBloc>().add(
-      ChatTryOnForOutfitRequested(preview.outfit.id),
+    HybridTryOnPage.open(
+      context,
+      outfitId: preview.outfit.id,
+      itemIds: preview.outfit.itemIds,
     );
   }
 
