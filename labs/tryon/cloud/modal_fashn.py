@@ -1,7 +1,7 @@
 """FASHN VTON 1.5 on Modal: on-demand L4 GPU, scales to zero, no machine running 24/7.
 
 Weights are baked into the image at the revisions measured in RESULTS.md, so a cold start
-only loads them from Modal's image cache. One container at most (cost cap). The web
+only loads them from Modal's image cache. One container at most (concurrency cap, not a monetary cap). The web
 endpoint requires Modal proxy-auth headers (Modal-Key / Modal-Secret); images are
 processed in memory and not stored.
 
@@ -17,6 +17,8 @@ import time
 from pathlib import Path
 
 import modal
+from fastapi import Request
+from validation import MAX_BODY, decode_image, validate_body
 
 FASHN_CODE_REV = '7c0f10af3f91ad4048fe9729c470a13ef905d25a'
 WEIGHTS = {  # repo: (revision, files or None for whole snapshot)
@@ -52,18 +54,10 @@ image = (
     .env({'HF_HOME': '/hf', 'HF_HUB_OFFLINE': '0'})
     .run_function(download_weights)
     .env({'HF_HUB_OFFLINE': '1'})
+    .add_local_python_source('validation')
 )
 
 app = modal.App('aifit-fashn-tryon', image=image)
-
-
-def decode_image(data: bytes):
-    from PIL import Image, ImageOps
-    if len(data) > MAX_BYTES:
-        raise ValueError('image larger than 15 MiB')
-    img = ImageOps.exif_transpose(Image.open(io.BytesIO(data))).convert('RGB')
-    img.thumbnail((MAX_SIDE, MAX_SIDE))
-    return img
 
 
 @app.cls(gpu='L4', max_containers=1, scaledown_window=120, timeout=600)
@@ -79,10 +73,12 @@ class TryOn:
 
     def _run(self, person: bytes, garment: bytes, category: str, steps: int, seed: int,
              garment_photo_type: str) -> dict:
-        if category not in ('tops', 'bottoms', 'one-pieces') or not 10 <= steps <= 50:
+        if category not in ('tops', 'bottoms', 'one-pieces') or type(steps) is not int or not 10 <= steps <= 50:
             raise ValueError('category must be tops/bottoms/one-pieces and steps 10-50')
         if garment_photo_type not in ('model', 'flat-lay'):
             raise ValueError('garment_photo_type must be model or flat-lay')
+        if type(seed) is not int or not 0 <= seed < 2**31:
+            raise ValueError('invalid seed')
         import torch
         t = time.perf_counter()
         out = self.pipe(decode_image(person), decode_image(garment), category=category, num_timesteps=steps,
@@ -100,15 +96,22 @@ class TryOn:
         return self._run(person, garment, category, steps, seed, garment_photo_type)
 
     @modal.fastapi_endpoint(method='POST', requires_proxy_auth=True)
-    def tryon(self, body: dict) -> dict:
-        """JSON: person_b64, garment_b64, category, steps?, seed?, garment_photo_type? -> image_png_b64 + timings."""
+    async def tryon(self, request: Request) -> dict:
+        """Bound raw input before JSON/base64/image decoding, even for chunked requests."""
         from fastapi import HTTPException
+        raw = bytearray()
         try:
-            r = self._run(base64.b64decode(body['person_b64']), base64.b64decode(body['garment_b64']),
-                          body.get('category', 'tops'), int(body.get('steps', 30)), int(body.get('seed', 42)),
-                          body.get('garment_photo_type', 'model'))
-        except (KeyError, ValueError, OSError) as error:
-            raise HTTPException(status_code=400, detail=str(error)[:200])
+            async for chunk in request.stream():
+                if len(raw) + len(chunk) > MAX_BODY:
+                    raise ValueError('request too large')
+                raw.extend(chunk)
+            args = validate_body(raw)
+            # Validate pixels before allocating model tensors.
+            decode_image(args[0])
+            decode_image(args[1])
+            r = self._run(*args)
+        except (KeyError, ValueError, OSError):
+            raise HTTPException(status_code=400, detail='Invalid try-on request') from None
         r['image_png_b64'] = base64.b64encode(r.pop('png')).decode()
         return r
 
