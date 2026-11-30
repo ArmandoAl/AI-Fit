@@ -138,3 +138,16 @@ No es la usuaria: es la base sobre la que se ajustarán proporciones y texturas 
 - Endpoint con autenticación de proxy de Modal.
 
 Precio de lista consultado: L4 ~US$0.80/h facturada por segundo. Estimación sin medir: US$0.01–0.03 por imagen. `modal run` mide arranque en frío y en caliente con las imágenes de ejemplo públicas.
+
+## Continuación del servidor (2026-11-30)
+
+El estado `c8ab7ab` se recuperó en un worktree separado. Ver [informe completo](../../docs/TRYON_OVERNIGHT_RESULTS.md).
+
+- Compositor: siete pruebas de base pasan; veinte renders sintéticos con mediana 66.2 ms (no iPhone).
+- Blender 4.5.9 CPU/dos hilos: rig con atlas sintético F/B, 9,348 triángulos, tres mallas, un skin, 19 articulaciones animadas, 4,944 vértices con pesos válidos. GLB 328,060 B y USDZ 447,447 B; regeneración 19.57 s.
+- Poses corregidas para seleccionar exactamente segundos 0/1/2/3. Renders revisados; roundtrip Blender del USDZ conserva mallas con skin y animación. No equivale a validación ARKit.
+- Doce pruebas del laboratorio pasan con Blender configurado; siete pruebas móviles nuevas pasan. Suite móvil total: 49 pasan y fallan los dos smoke tests de prompts ya reproducidos en la base (42/2 antes del cambio).
+- Nueve pruebas Deno del backend y seis pruebas Python de límites/imágenes pasan. Migración ejecutada en PGlite: permisos, RLS, cuotas, reutilización y persistencia del consumo tras borrado; no es estrés con conexiones PostgreSQL paralelas.
+- Swift del visor y canal existente comprobado por tipos con Xcode 27.2/iPhoneOS, target iOS 15 y framework Flutter 3.50.0 cacheado. No fue un build completo de Runner ni ejecución iPhone.
+
+No se usaron fotos personales ni GPU remota. Modal sólo pasó importación local de su definición y comprobación de metadatos de dependencias; build, latencia real, costo y licencias de distribución siguen pendientes. El pipeline generativo completo no se llevó al teléfono.

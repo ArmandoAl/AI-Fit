@@ -1,6 +1,6 @@
 # Laboratorio local del probador
 
-Pruebas aisladas para preparar recursos que AI Fit pueda reutilizar en el iPhone 17. El laboratorio contiene un compositor 2D funcional, una escena 3D sintética exportable y una auditoría de modelos preentrenados. Todavía no reconstruye a la usuaria, simula telas ni ejecuta un modelo de probador en iOS.
+Pruebas aisladas para preparar recursos que AI Fit pueda reutilizar en el iPhone 17. El laboratorio contiene un compositor 2D funcional, un rig 3D genérico con prendas separadas y una integración híbrida preparada para móvil/nube, además de la auditoría de modelos preentrenados. Todavía no reconstruye a la usuaria, simula telas ni ejecuta un modelo de probador en iOS.
 
 ## Equipo disponible y reparto del trabajo
 
@@ -114,3 +114,22 @@ Dress-1-to-3 investiga reconstruir prendas separadas y listas para simulación a
 ## Resultados iniciales
 
 Ver [RESULTS.md](RESULTS.md) para mediciones del servidor y límites. El siguiente paso de personalización requiere la carpeta de fotos elegida. La ruta de trabajo en la Mac y el prompt están en [MAC_HANDOFF.md](MAC_HANDOFF.md).
+
+## Probador híbrido preparado (2026-11-30)
+
+La continuación del servidor está documentada en [TRYON_OVERNIGHT_RESULTS.md](../../docs/TRYON_OVERNIGHT_RESULTS.md). El informe anterior se conserva como [TRYON_OVERNIGHT_BASELINE.md](../../docs/TRYON_OVERNIGHT_BASELINE.md).
+
+Antes de compilar la app, regenerar e instalar el recurso **sintético** (no se versiona el USDZ):
+
+```bash
+# Elegir un Blender existente; en Mac, el del SSD, sin instalar otro.
+export BLENDER=/ruta/al/binario/blender
+scripts/prepare_tryon_assets.sh
+python3 labs/tryon/verify_rig.py labs/tryon/output/avatar
+```
+
+El script copia `avatar_rigged.usdz` a `apps/mobile/assets/tryon/`, que Flutter incluye como asset. La exportación usa segundos 0/1/2/3 para las cuatro poses y mantiene cuerpo/superior/inferior con un mismo esqueleto. Las variantes son tintes independientes sobre el atlas de prueba F/B; no reconstruyen prendas reales ni simulan tela.
+
+La app ofrece el probador desde generación, Atelier, Smart Wardrobe, detalle guardado y resultado. Local es una demostración genérica offline; la nube requiere pulsar su botón y admite una prenda compatible por trabajo. Falta validar la integración completa en iPhone. Si no está instalado el asset, el visor muestra un error recuperable.
+
+Backend: [configuración, contrato y pruebas](../../supabase/functions/tryon-hybrid/README.md). Modal: [activación posterior](cloud/README.md). La nueva nube permanece deshabilitada sin configuración; no se construyó/desplegó el contenedor ni se hizo inferencia remota.
