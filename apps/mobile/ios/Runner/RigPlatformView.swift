@@ -94,37 +94,42 @@ final class RigPlatformView: NSObject, FlutterPlatformView {
   private func applySelection() -> Bool {
     playback?.time = TimeInterval(pose)
     guard let avatar = avatar else { return true }
-    guard let upper = avatar.findEntity(named: "garment_top"),
-          let lower = avatar.findEntity(named: "garment_bottom") else { return false }
     let topColor = top == 0 ? UIColor(red: 0.55, green: 0.10, blue: 0.23, alpha: 1) : UIColor(red: 0.15, green: 0.45, blue: 0.80, alpha: 1)
     let bottomColor = bottom == 0 ? UIColor(red: 0.15, green: 0.25, blue: 0.45, alpha: 1) : UIColor(white: 0.55, alpha: 1)
-    let upperSupported = tint(upper, color: topColor)
-    let lowerSupported = tint(lower, color: bottomColor)
+    let upperSupported = Self.tint(avatar, garmentName: "garment_top", materialName: "top", color: topColor)
+    let lowerSupported = Self.tint(avatar, garmentName: "garment_bottom", materialName: "bottom", color: bottomColor)
     return upperSupported && lowerSupported
   }
 
-  private func tint(_ entity: Entity, color: UIColor) -> Bool {
+  static func tint(_ root: Entity, garmentName: String, materialName: String, color: UIColor) -> Bool {
+    var changed = false
     var supported = true
-    if var model = entity.components[ModelComponent.self] {
-      model.materials = model.materials.map { material in
-        // Preserve the atlas and its front/back stamp when changing the garment color.
-        if var pbr = material as? PhysicallyBasedMaterial {
-          pbr.baseColor = .init(tint: color, texture: pbr.baseColor.texture)
-          return pbr
+    func visit(_ entity: Entity, insideGarment: Bool) {
+      let inside = insideGarment || entity.name == garmentName
+      if var model = entity.components[ModelComponent.self] {
+        model.materials = model.materials.map { material in
+          var matches = inside
+          // RealityKit merges meshes sharing a skeleton; their materials keep their USD names.
+          if #available(iOS 18.0, *) { matches = matches || material.name == materialName }
+          guard matches else { return material }
+          changed = true
+          if var pbr = material as? PhysicallyBasedMaterial {
+            pbr.baseColor = .init(tint: color, texture: pbr.baseColor.texture)
+            return pbr
+          }
+          if var simple = material as? SimpleMaterial {
+            simple.color = .init(tint: color, texture: simple.color.texture)
+            return simple
+          }
+          supported = false
+          return material
         }
-        if var simple = material as? SimpleMaterial {
-          simple.color = .init(tint: color, texture: simple.color.texture)
-          return simple
-        }
-        supported = false
-        return material
+        entity.components.set(model)
       }
-      entity.components.set(model)
+      for child in entity.children { visit(child, insideGarment: inside) }
     }
-    for child in entity.children {
-      if !tint(child, color: color) { supported = false }
-    }
-    return supported
+    visit(root, insideGarment: false)
+    return changed && supported
   }
 
   deinit {

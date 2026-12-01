@@ -133,3 +133,5 @@ El script copia `avatar_rigged.usdz` a `apps/mobile/assets/tryon/`, que Flutter 
 La app ofrece el probador desde generación, Atelier, Smart Wardrobe, detalle guardado y resultado. Local es una demostración genérica offline; la nube requiere pulsar su botón y admite una prenda compatible por trabajo. Falta validar la integración completa en iPhone. Si no está instalado el asset, el visor muestra un error recuperable.
 
 Backend: [configuración, contrato y pruebas](../../supabase/functions/tryon-hybrid/README.md). Modal: [activación posterior](cloud/README.md). La nueva nube permanece deshabilitada sin configuración; no se construyó/desplegó el contenedor ni se hizo inferencia remota.
+
+Para revisar el visor sin configuración ni login, usar [la demo de la Mac](../../docs/TRYON_MAC_PREVIEW.md), entrypoint `lib/main_tryon_demo.dart`.

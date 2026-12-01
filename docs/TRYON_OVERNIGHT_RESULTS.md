@@ -118,3 +118,11 @@ PGLITE_MODULE=/srv/storage/dev-tools/aifit-sql-check/node_modules/@electric-sql/
 4. **Fotos reales:** sesión de captura y altura pendientes para personalizar. El modo local sigue siendo una demo de plantillas, y la nube admite una sola prenda; no afirmar cobertura de outfit completo, calzado, accesorios o escenas nuevas.
 
 No se usó la Mac como servidor ni se entrenó un modelo. La entrega prepara las dos rutas y prueba su lógica local; los resultados de calidad/rendimiento/costo reales todavía deben medirse.
+
+## Actualización posterior: preview real en la Mac
+
+Se obtuvo esta rama y se lanzó `lib/main_tryon_demo.dart` con Flutter 3.47.1/Xcode 27.2 en el único iPhone 16e existente (iOS 27.0), sin login ni env.json. El simulador confirmó carga del USDZ y cambios de pose; detectó un fallo de tinte por la agrupación de mallas de RealityKit que no se podía observar con el typecheck. Se corrigió buscando los nombres de materiales importados (iOS 18+) y comprobando que realmente se modifican materiales. Sistemas anteriores sólo pueden usar la ruta de componentes separados y fallan de forma controlada si la importación los agrupa.
+
+Verificación: 8/8 pruebas Flutter y 1 XCTest nativo pasan. El XCTest carga el USDZ real y comprueba cambio independiente de materiales, atlas conservado, cuerpo intacto y rechazo de un nombre inexistente. Se alineó el deployment target de RunnerTests a iOS 17 (Podfile) para importar Runner. La prueba usa exclusivamente el simulador existente, con paralelismo desactivado. No es una medición del iPhone físico.
+
+La demo quedó abierta para revisión. Instrucciones y prompt de reanudación en [TRYON_MAC_PREVIEW.md](TRYON_MAC_PREVIEW.md); capturas sintéticas locales en `labs/tryon/output/preview/`, ignoradas por Git. No se construyó todavía una versión artística de la usuaria ni se activó Modal.

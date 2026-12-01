@@ -1,3 +1,4 @@
+import 'package:aifit/main_tryon_demo.dart' as demo;
 import 'package:aifit/features/outfit/presentation/pages/hybrid_tryon_page.dart';
 import 'package:aifit/features/outfit/services/hybrid_tryon_client.dart';
 import 'package:aifit_core/features/wardrobe/domain/wardrobe_item_model.dart';
@@ -5,6 +6,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  testWidgets('standalone demo opens offline without session or outfit', (
+    tester,
+  ) async {
+    demo.main();
+    await tester.pumpAndSettle();
+    expect(find.byType(HybridTryOnPage), findsOneWidget);
+    expect(find.text('En el teléfono'), findsOneWidget);
+    expect(find.byKey(const ValueKey('request-cloud')), findsNothing);
+  });
+
   final top = WardrobeItem(
     id: 'top-1',
     name: 'Camiseta',
